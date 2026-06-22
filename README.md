@@ -1,138 +1,173 @@
-# MailCraft AI — AI Email Generator
+# MailCraft AI
 
-> Generate professional, personalized emails in seconds using Claude AI.
+AI-генератор профессиональных email-писем. Пользователь описывает тему письма, выбирает тон и длину — сервис генерирует готовый текст с темой и телом письма.
 
-**Live demo:** _[add your URL after deploy]_  
-**GitHub:** _[add your repo URL]_
+**Демо:** https://test-tasks-1.vercel.app
 
 ---
 
-## Quick Start
+## Технологии
+
+| Категория       | Решение                                      |
+|-----------------|-----------------------------------------------|
+| Фреймворк       | Next.js 14 (App Router, Server Components)    |
+| Язык            | TypeScript                                    |
+| Стилизация      | Tailwind CSS                                  |
+| Авторизация     | Supabase Auth (`@supabase/ssr`)               |
+| База данных     | Supabase (Postgres)                           |
+| AI-генерация    | Anthropic Claude API / mock-режим             |
+| Иконки          | lucide-react                                  |
+| Уведомления     | react-hot-toast                               |
+| Деплой          | Vercel                                        |
+
+---
+
+## Как запустить локально
+
+### 1. Клонировать репозиторий и установить зависимости
 
 ```bash
-# 1. Clone
-git clone <repo-url>
-cd ai-email-generator
-
-# 2. Install dependencies
+git clone https://github.com/Alina-eng-art/Test-tasks-1.git
+cd Test-tasks-1
 npm install
-
-# 3. Configure environment
-cp .env.local.example .env.local
-# Edit .env.local with your Supabase credentials
-
-# 4. Run dev server
-npm run dev
-# → http://localhost:3000
 ```
 
----
+### 2. Настроить переменные окружения
 
-## Environment Variables
+Скопировать `.env.local.example` в `.env.local`:
+
+```bash
+cp .env.local.example .env.local
+```
+
+Заполнить значениями:
 
 ```env
-# Required
-NEXT_PUBLIC_SUPABASE_URL=      # From Supabase project settings
-NEXT_PUBLIC_SUPABASE_ANON_KEY= # From Supabase project settings
+# Supabase — Settings → API в дашборде проекта
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_publishable_key
 
-# Optional (defaults to mock mode)
-ANTHROPIC_API_KEY=             # Get from console.anthropic.com
-AI_MODE=mock                   # Set to "anthropic" to use real AI
+# Anthropic — опционально, без него работает mock-режим
+ANTHROPIC_API_KEY=your_anthropic_api_key
+
+# Режим генерации: "mock" или "anthropic"
+AI_MODE=mock
 ```
 
-### Supabase Setup
+> В Supabase нужен именно **Project URL** (`https://xxxxx.supabase.co`), не адрес Data API (`/rest/v1/`) — клиентская библиотека сама достраивает нужные пути (`/auth/v1/...`, `/rest/v1/...`).
 
-1. Create a project at [supabase.com](https://supabase.com)
-2. Go to **Settings → API** and copy URL + anon key
-3. Enable Email auth under **Authentication → Providers**
-
----
-
-## Tech Stack
-
-| Layer       | Technology                        |
-|-------------|-----------------------------------|
-| Framework   | Next.js 14 (App Router)           |
-| Language    | TypeScript                        |
-| Styling     | Tailwind CSS                      |
-| Auth & DB   | Supabase                          |
-| AI          | Anthropic Claude (+ mock mode)    |
-| UI icons    | Lucide React                      |
-| Toasts      | React Hot Toast                   |
-| Deploy      | Vercel                            |
-
----
-
-## Project Structure
-
-```
-ai-email-generator/
-├── app/
-│   ├── (public)/           # Public pages (no auth required)
-│   │   ├── landing/        # Landing page with Hero, Features, FAQ, CTA
-│   │   ├── pricing/        # Pricing page (Free / Pro / Team)
-│   │   └── auth/
-│   │       ├── login/      # Sign in page
-│   │       └── register/   # Registration with email confirmation
-│   ├── (private)/          # Auth-protected pages
-│   │   ├── dashboard/      # Main email generator dashboard
-│   │   └── profile/        # User profile settings
-│   ├── api/
-│   │   └── generate/       # POST /api/generate — AI generation endpoint
-│   ├── layout.tsx           # Root layout with fonts + toasts
-│   ├── globals.css          # Design system CSS
-│   ├── not-found.tsx        # 404 page
-│   └── global-error.tsx    # Error boundary
-├── components/
-│   ├── shared/
-│   │   ├── Navbar.tsx       # Public navigation (sticky, scroll-aware)
-│   │   ├── Sidebar.tsx      # Private sidebar with mobile drawer
-│   │   └── Footer.tsx       # Footer with links
-│   └── dashboard/
-│       ├── EmailGenerator.tsx  # Core feature: form + result panel
-│       └── ProfileClient.tsx   # Profile edit form
-├── lib/
-│   ├── ai/
-│   │   └── generator.ts    # AI abstraction (mock + Anthropic)
-│   ├── supabase/
-│   │   ├── client.ts       # Browser Supabase client
-│   │   └── server.ts       # Server Supabase client
-│   └── utils.ts            # cn(), formatDate(), truncate()
-├── types/
-│   └── index.ts            # Shared TypeScript types
-└── middleware.ts            # Auth routing (protect /dashboard, /profile)
-```
-
----
-
-## Key Decisions
-
-### AI abstraction layer
-`lib/ai/generator.ts` exports a single `generateEmail()` function that works in two modes:
-- **mock** (default): returns realistic placeholder emails with simulated latency
-- **anthropic**: calls Claude API with structured JSON output
-
-Switching modes requires only changing `AI_MODE` in `.env.local`.
-
-### Auth with Supabase SSR
-Uses `@supabase/ssr` for proper cookie-based auth in Next.js App Router. Server components check auth server-side, middleware handles redirects.
-
-### Route groups
-`(public)` and `(private)` route groups share different layouts without affecting URL paths.
-
----
-
-## Deploy to Vercel
+### 3. Запустить дев-сервер
 
 ```bash
-npx vercel
-# Set environment variables in Vercel dashboard
+npm run dev
 ```
 
-Or connect your GitHub repo in Vercel and push — it auto-deploys.
+Открыть [http://localhost:3000](http://localhost:3000).
+
+### 4. Проверить продакшен-сборку локально (опционально)
+
+```bash
+npm run build
+npm start
+```
+
+Это полезно перед деплоем — dev-режим Next.js не всегда отлавливает ошибки типов TypeScript, которые блокируют продакшен-сборку.
 
 ---
 
-## AI Development Report
+## Структура проекта
 
-See `AI_REPORT.md` for detailed notes on AI tools used, prompts, and development process.
+```
+app/
+├── (private)/              # Защищённые маршруты (требуют авторизации)
+│   ├── layout.tsx          # Проверяет сессию, рендерит Sidebar
+│   ├── dashboard/page.tsx  # Главная страница генератора
+│   └── profile/page.tsx    # Профиль пользователя
+├── (public)/               # Публичные маршруты
+│   ├── layout.tsx
+│   ├── landing/page.tsx    # Лендинг (Hero, Features, FAQ, CTA)
+│   ├── pricing/page.tsx    # Тарифы
+│   └── auth/
+│       ├── login/page.tsx
+│       └── register/page.tsx
+├── api/
+│   └── generate/route.ts   # API-роут генерации письма
+├── global-error.tsx        # Перехват критических ошибок рендера
+├── not-found.tsx            # Кастомная страница 404
+└── layout.tsx               # Корневой layout
+
+components/
+├── dashboard/
+│   ├── EmailGenerator.tsx   # Форма + результат генерации
+│   └── ProfileClient.tsx    # Форма редактирования профиля
+├── shared/
+│   ├── Sidebar.tsx          # Навигация в private-зоне
+│   ├── Navbar.tsx           # Навигация на лендинге
+│   └── Footer.tsx
+└── landing/                 # Секции лендинга (Hero, Features, FAQ...)
+
+lib/
+├── ai/
+│   └── generator.ts         # Слой генерации: mock / Anthropic
+├── supabase/
+│   ├── client.ts             # Supabase-клиент для браузера
+│   └── server.ts             # Supabase-клиент для Server Components/Route Handlers
+└── utils.ts
+
+types/
+└── index.ts                  # Общие типы (EmailTone, EmailLength, ...)
+
+middleware.ts                 # Проверка сессии на защищённых маршрутах
+```
+
+(Папки `(private)` и `(public)` — Next.js *route groups*: не влияют на URL, нужны только для разделения layout-ов между защищённой и публичной частью сайта.)
+
+---
+
+## Архитектурные решения
+
+### Авторизация — Supabase + `@supabase/ssr`
+
+Используются три отдельных клиента Supabase под разные контексты выполнения:
+- `lib/supabase/client.ts` — для клиентских компонентов (`"use client"`)
+- `lib/supabase/server.ts` — для Server Components и Route Handlers (читает/пишет cookies через `next/headers`)
+- клиент внутри `middleware.ts` — читает/пишет cookies через `NextRequest`/`NextResponse`
+
+Это стандартный паттерн `@supabase/ssr` для Next.js App Router: один способ работы с cookies не подходит сразу для всех трёх сред выполнения.
+
+### Middleware — узкий `matcher`
+
+`middleware.ts` проверяет сессию **только** на маршрутах `/dashboard/*`, `/profile/*` и `/auth/*`:
+
+```ts
+export const config = {
+  matcher: ["/dashboard/:path*", "/profile/:path*", "/auth/:path*"],
+};
+```
+
+Изначально matcher был широким (все маршруты, кроме статики), что заставляло **каждый** переход по сайту — включая лендинг и прайсинг, где авторизация не нужна — делать сетевой запрос к Supabase для валидации токена. Сужение matcher убрало эту задержку на публичных страницах.
+
+### AI-генерация — слой абстракции с mock-режимом
+
+`lib/ai/generator.ts` скрывает источник генерации за единым интерфейсом. Переменная `AI_MODE` переключает между:
+- `mock` — заранее сформированный шаблон с подстановкой темы/тона (бесплатно, для разработки и демонстрации)
+- `anthropic` — реальный вызов Claude API через `@anthropic-ai/sdk`
+
+UI-компонент (`EmailGenerator.tsx`) и API-роут (`app/api/generate/route.ts`) не знают, какой режим активен — переключение происходит одной переменной окружения, без изменения кода.
+
+### Обработка ошибок
+
+- `app/global-error.tsx` и `app/not-found.tsx` — чтобы критическая ошибка рендера или заход на несуществующий URL не показывали белый экран
+- Серверные ошибки API возвращаются как JSON с понятным сообщением и нужным HTTP-статусом, а не падают необработанным исключением
+- На клиенте — `react-hot-toast` для уведомлений об ошибках/успехе и инлайн-блоки с текстом ошибки прямо в форме
+
+### Деплой — Vercel
+
+Next.js-приложение с серверными компонентами, middleware и API-роутами требует платформу, которая умеет выполнять серверный код (в отличие от GitHub Pages, который хостит только статику). Vercel выбран как платформа, разработанная авторами Next.js, с нативной поддержкой App Router «из коробки» и простым деплоем через подключение GitHub-репозитория.
+
+---
+
+## Известные ограничения
+
+- AI-генерация работает в mock-режиме (см. `AI_MODE=mock`) — для подключения реального Claude нужен платный API-ключ Anthropic и `AI_MODE=anthropic`
+- Интеграция Stripe для оплаты Pro-тарифа не реализована — кнопка Upgrade ведёт на страницу тарифов без реального платёжного потока
