@@ -25,11 +25,12 @@ export default function RegisterPage() {
     ? "weak"
     : "";
 
-  const strengthColor = {
-    weak:   "bg-red-500",
-    medium: "bg-yellow-500",
-    strong: "bg-green-500",
-  }[passwordStrength] || "bg-surface-border";
+  const colorMap: Record<string, string> = {
+  weak:   "bg-red-500",
+  medium: "bg-yellow-500",
+  strong: "bg-green-500",
+};
+const strengthColor = colorMap[passwordStrength] || "bg-surface-border";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
