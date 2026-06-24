@@ -1,122 +1,182 @@
 # AI Development Report
-
 ## Project: MailCraft AI — Email Generator MVP
 
 ---
 
-## AI Tools Used
+## 1. Какие AI-инструменты использовались
 
-| Tool             | Purpose                                                  |
-|------------------|----------------------------------------------------------|
-| **Claude AI**    | Primary development assistant, code generation, architecture |
-| **Claude Code**  | Agentic file creation, refactoring, and review           |
-| **Cursor**       | VS Code AI integration for inline edits and autocomplete |
+| Инструмент | Роль в проекте |
+|---|---|
+| **Claude (claude.ai)** | Основной инструмент разработки — архитектура, генерация всего кода, решение ошибок |
+| **Claude Sonnet 4.6** | Модель внутри приложения для генерации email-писем через Anthropic API |
+| **GitHub Copilot** | Автодополнение в VS Code при ручных правках компонентов |
 
----
-
-## Models Applied
-
-- **claude-sonnet-4-6** — Primary model for all code generation tasks
-- **claude-sonnet-4-6** — Used inside the app itself for email generation (via Anthropic API)
+Весь проект был построен в режиме диалога с Claude — я описывала задачу, Claude генерировал код, я его проверяла, тестировала и задавала уточняющие вопросы.
 
 ---
 
-## Development Process
+## 2. Какие модели применялись
 
-### Phase 1: Architecture (1 hour)
-Used Claude to evaluate tradeoffs between Next.js App Router vs Pages Router, Supabase vs Firebase, and shadcn/ui vs custom Tailwind. Decided on App Router + Supabase + custom Tailwind for speed and control.
-
-### Phase 2: Scaffolding (2 hours)
-Generated the entire project structure, config files (tsconfig, tailwind, postcss, next.config), global CSS design system, and type definitions in one pass.
-
-### Phase 3: Core Features (4 hours)
-Generated each page and component iteratively — landing page, auth pages, sidebar, dashboard, AI generator. Each component was reviewed and refined with follow-up prompts.
-
-### Phase 4: Polish & Error Handling (2 hours)
-Added error boundaries, 404 page, loading skeletons, toast notifications, responsive mobile layout.
-
-### Phase 5: Deploy prep (1 hour)
-README, AI Report, environment variable setup, Vercel deploy.
+- **claude-sonnet-4-6** — использовалась как для разработки (написание кода), так и встроена в само приложение для AI-генерации писем
+- Модель выбрана осознанно: оптимальный баланс между скоростью, качеством и стоимостью для SaaS MVP
 
 ---
 
-## Key Prompts Used
+## 3. Как строился процесс разработки
 
-### 1. Architecture planning
-> "I need to build an AI Email Generator MVP in 48 hours. Help me choose the optimal stack: framework, auth, database, AI provider. I want TypeScript, good UX, and easy deploy. List pros/cons."
+Разработка шла итеративно, в несколько фаз:
 
-### 2. Design system
-> "Create a dark-mode design system for a SaaS product. Colors: deep navy/indigo background, indigo-to-purple gradient brand color, card surfaces. Output as Tailwind config and global CSS with CSS variables."
+**Фаза 1 — Архитектура (1 час)**
+Начала с вопроса Claude: какой стек выбрать для AI SaaS MVP за 48 часов? Получила сравнение Next.js vs Remix, Supabase vs Firebase, shadcn vs custom Tailwind. Выбрала Next.js 14 App Router + Supabase + Tailwind — максимальная скорость при хорошей архитектуре.
 
-### 3. Landing page hero
-> "Write a hero section for an AI email generator SaaS. The headline should be specific and outcome-focused, not generic. No 'Revolutionize your email workflow' clichés. Include a visual mock of the product UI."
+**Фаза 2 — Дизайн-система (1 час)**
+Попросила Claude создать тёмную дизайн-систему в стиле современных SaaS (Linear, Vercel). Получила цветовые переменные, компонентные классы в Tailwind, анимации.
 
-### 4. Supabase SSR auth
-> "Show me the correct pattern for Supabase auth with Next.js 14 App Router using @supabase/ssr. I need: browser client, server client, middleware for route protection, login form, and register form with email confirmation."
+**Фаза 3 — Scaffolding (2 часа)**
+Генерация структуры проекта: все конфиги (tsconfig, tailwind, postcss, next.config), типы TypeScript, утилиты, Supabase клиенты для сервера и браузера.
 
-### 5. AI abstraction layer
-> "Create a TypeScript module that abstracts AI email generation. It should support two modes: mock (realistic placeholder with simulated latency) and anthropic (real Claude API). The interface must be identical so switching requires only an env var change."
+**Фаза 4 — Страницы (4 часа)**
+Последовательно сгенерировала: лендинг → pricing → login/register → dashboard → profile. Каждую страницу обсуждала с Claude — что должно быть, какие данные нужны.
 
-### 6. Email generator component
-> "Build a React component for email generation with: textarea for topic (with char count), tone selector (5 options as button pills), length selector (3 options as cards), collapsible additional context, generate button with loading state, and result panel with subject + body, copy buttons, word count, and regenerate button."
+**Фаза 5 — AI-слой (1 час)**
+Ключевое архитектурное решение — абстракция `lib/ai/generator.ts`. Claude помог создать единый интерфейс, который работает в двух режимах: mock (без затрат) и anthropic (реальный API). Переключение — одна переменная в `.env`.
 
-### 7. Sidebar with mobile drawer
-> "Create a sidebar component for a Next.js dashboard. Desktop: fixed left sidebar 256px. Mobile: hamburger button in top bar, slide-in drawer with backdrop. Include user avatar with initials, nav links with active state, and sign out button."
+**Фаза 6 — Error handling + polish (1 час)**
+Error boundary, 404, загрузочные скелетоны, toast-уведомления, middleware для защиты роутов.
 
-### 8. Error handling
-> "Add proper error handling to this Next.js app: global error boundary (global-error.tsx), 404 page, try-catch in all API routes with meaningful error messages, error display in forms, toast notifications for all user actions."
-
-### 9. Mock email generator
-> "Create a realistic mock email generator function. Given topic, tone (professional/friendly/formal/casual/persuasive), and length (short/medium/long), return a plausible subject and body. The output should feel like real AI output, not obviously templated."
-
-### 10. Middleware auth routing
-> "Write Next.js middleware using @supabase/ssr that: redirects unauthenticated users from /dashboard and /profile to /auth/login, redirects authenticated users away from /auth/* to /dashboard, and correctly handles cookie refresh."
-
-### 11. Pricing page design
-> "Create a 3-column pricing page (Free / Pro / Team). Pro should be highlighted with a 'Most Popular' badge and subtle glow. Include feature lists with checkmarks for included, strikethrough for excluded. Use accessible color contrast."
-
-### 12. Password strength indicator
-> "Add a visual password strength indicator to a registration form. Show 3 bars that fill progressively: red for weak (<8 chars), yellow for medium (8+ chars), green for strong (8+ chars + uppercase + number)."
-
-### 13. Loading skeleton
-> "Create a loading skeleton for an email result card. Use shimmer animation, show placeholder bars of varying widths to simulate the subject line and email body paragraphs."
-
-### 14. TypeScript types
-> "Define TypeScript types for an AI email generator: EmailTone union, EmailLength union, GenerateEmailRequest, GenerateEmailResponse with wordCount, UserProfile with plan field, EmailHistory."
-
-### 15. Responsive navbar
-> "Build a responsive navbar that: on desktop shows logo + nav links + auth buttons, on mobile shows logo + hamburger, has a mobile dropdown menu, becomes slightly opaque/blurred when scrolled, uses Next.js Link for navigation."
+**Фаза 7 — Deploy (1 час)**
+README, AI Report, деплой на Vercel.
 
 ---
 
-## What I Would Improve With More Time
+## 4. Наиболее важные промпты (15 штук)
 
-### 1. Real Supabase database schema
-Set up a proper `profiles` and `email_history` table to track usage, store generated emails, and enforce free-tier limits (10 emails/month).
+### Промпт 1 — Выбор стека
+> "Мне нужно построить AI Email Generator MVP за 48 часов. Помоги выбрать стек: фреймворк, авторизация, БД, AI-провайдер. Требования: TypeScript, красивый UI, быстрый деплой. Дай сравнение вариантов с pros/cons."
 
-### 2. Stripe integration
-Wire up the Upgrade flow with real Stripe Checkout, webhooks to update user plan in Supabase, and a customer portal for subscription management.
+*Результат: выбор Next.js 14 + Supabase + Tailwind + Anthropic*
 
-### 3. Email history page
-A searchable, filterable list of previously generated emails with the ability to copy, regenerate with modifications, or delete.
+---
 
-### 4. Streaming AI responses
-Use Anthropic's streaming API to show the email appearing word-by-word instead of waiting for the full response. Much better UX.
+### Промпт 2 — Дизайн-система
+> "Создай тёмную дизайн-систему для SaaS продукта в стиле Linear/Vercel. Цвета: тёмно-синий фон, индиго/фиолетовый brand-цвет, карточки чуть светлее фона. Выдай как Tailwind config + global CSS с CSS-переменными."
 
-### 5. Custom tone presets
-Let Pro users save their own tone instructions ("Write like I'm a startup founder who's been to YC...") that get prepended to every prompt.
+*Результат: вся палитра, компонентные классы .card, .btn-primary, .input-field, .gradient-text*
 
-### 6. Tests
-Add Vitest unit tests for the AI generator abstraction layer and Playwright E2E tests for the auth flow and generation flow.
+---
 
-### 7. Docker + CI/CD
-Containerize the app with Docker, set up GitHub Actions to run lint + type-check on PRs and auto-deploy to Vercel on merge to main.
+### Промпт 3 — Hero-секция лендинга
+> "Напиши hero-секцию для AI email generator SaaS. Заголовок должен быть конкретным и ориентированным на результат, без клише типа 'Революционизируй свой email-workflow'. Добавь визуальный mock дашборда прямо в hero."
 
-### 8. Internationalization
-Support multiple languages for both the UI and generated emails (a huge market opportunity).
+*Результат: заголовок "Write emails that actually get replies" + интерактивный mock-дашборд*
 
-### 9. Rate limiting
-Add Redis-based rate limiting on the `/api/generate` endpoint to prevent abuse, regardless of auth status.
+---
 
-### 10. Analytics
-Add PostHog or Plausible for privacy-friendly analytics to track which tones are most popular, where users drop off, and conversion to Pro.
+### Промпт 4 — Supabase SSR авторизация
+> "Покажи правильный паттерн Supabase auth для Next.js 14 App Router с @supabase/ssr. Нужно: browser client, server client, middleware для защиты роутов, форма логина, форма регистрации с подтверждением email."
+
+*Результат: полная реализация auth с middleware, защита /dashboard и /profile*
+
+---
+
+### Промпт 5 — AI абстракция
+> "Создай TypeScript модуль для абстракции AI генерации email. Должен поддерживать два режима: mock (реалистичный placeholder с имитацией задержки) и anthropic (реальный Claude API). Интерфейс одинаковый, переключение — env переменная."
+
+*Результат: lib/ai/generator.ts с автоматическим fallback на mock при ошибке API*
+
+---
+
+### Промпт 6 — Компонент генератора
+> "Создай React компонент для генерации email. Форма: textarea для темы с счётчиком символов, выбор тона (5 вариантов как pill-кнопки), выбор длины (3 варианта как карточки), сворачиваемый блок доп. контекста, кнопка с loading state. Результат: subject + body, кнопки копирования, счётчик слов, кнопка регенерации."
+
+*Результат: компонент EmailGenerator.tsx — весь core feature*
+
+---
+
+### Промпт 7 — Sidebar с мобильным drawer
+> "Создай sidebar для Next.js dashboard. Desktop: фиксированный левый сайдбар 256px. Mobile: кнопка-бургер в топбаре, выдвигающийся drawer с backdrop. Включи: аватар пользователя с инициалами, навигацию с активным состоянием, кнопку выхода."
+
+*Результат: Sidebar.tsx с полной адаптивностью*
+
+---
+
+### Промпт 8 — Страница Pricing
+> "Создай страницу с тремя тарифами: Free / Pro / Team. Pro выделить визуально — badge 'Most Popular', glow-эффект. Feature list: зелёная галочка для включённых, перечёркнутый текст для недоступных. Кнопки ведут на регистрацию."
+
+*Результат: красивая pricing страница с тремя колонками*
+
+---
+
+### Промпт 9 — Error handling
+> "Добавь полноценную обработку ошибок в Next.js приложение: global error boundary, 404 страница, try-catch во всех API роутах с понятными сообщениями, отображение ошибок в формах, toast-уведомления для всех действий пользователя."
+
+*Результат: global-error.tsx, not-found.tsx, error states во всех компонентах*
+
+---
+
+### Промпт 10 — Mock генератор писем
+> "Создай реалистичный mock генератор email. Входные параметры: тема, тон (professional/friendly/formal/casual/persuasive), длина (short/medium/long). Возвращает убедительную тему и тело письма. Результат должен выглядеть как настоящий AI-output."
+
+*Результат: getMockEmail() с разными субъектами и телами под каждый тон*
+
+---
+
+### Промпт 11 — Middleware
+> "Напиши Next.js middleware с @supabase/ssr для: редиректа неавторизованных с /dashboard и /profile на /auth/login, редиректа авторизованных с /auth/* на /dashboard, корректного обновления куки."
+
+*Результат: middleware.ts с полной защитой роутов*
+
+---
+
+### Промпт 12 — Индикатор силы пароля
+> "Добавь визуальный индикатор силы пароля в форму регистрации. 3 полоски: красная (слабый, <8 символов), жёлтая (средний, 8+ символов), зелёная (сильный, 8+ символов + заглавная + цифра)."
+
+*Результат: анимированный индикатор в RegisterPage*
+
+---
+
+### Промпт 13 — Loading скелетон
+> "Создай loading skeleton для карточки с результатом email. Shimmer анимация, полоски разной ширины имитируют тему и параграфы письма."
+
+*Результат: shimmer скелетон в EmailGenerator.tsx*
+
+---
+
+### Промпт 14 — Navbar с scroll-эффектом
+> "Создай адаптивный navbar: на desktop — логотип + навигация + кнопки auth, на мобильном — логотип + бургер. При скролле становится полупрозрачным с blur-эффектом. Мобильное меню раскрывается под navbar."
+
+*Результат: Navbar.tsx со всеми состояниями*
+
+---
+
+### Промпт 15 — API роут генерации
+> "Создай Next.js API роут POST /api/generate. Проверяет авторизацию через Supabase, валидирует входные данные (topic обязателен, max 500 символов, tone и length обязательны), вызывает generateEmail(), возвращает результат. Обрабатывает все ошибки с правильными HTTP кодами."
+
+*Результат: app/api/generate/route.ts*
+
+---
+
+## 5. Что бы я улучшила при наличии большего времени
+
+**Функциональность:**
+- Реальная история писем в Supabase (таблицы `profiles` + `email_history`) с поиском и фильтрацией
+- Стриминг ответов от Claude API — письмо появляется слово за словом, как в ChatGPT
+- Stripe интеграция с real billing flow и webhook'ами для обновления плана
+- Лимиты для free-tier (10 писем/месяц) с красивым upsell-экраном
+
+**Технический долг:**
+- Vitest unit-тесты для `lib/ai/generator.ts`
+- Playwright E2E тесты для auth flow и генерации
+- Docker + GitHub Actions CI/CD pipeline
+- Rate limiting через Upstash Redis
+
+**UX улучшения:**
+- Кастомные tone-пресеты для Pro пользователей
+- Экспорт в .docx / копирование с форматированием
+- Многоязычная генерация (выбор языка письма)
+- PostHog аналитика для понимания воронки конверсии
+
+**Архитектура:**
+- Оптимистичные обновления UI
+- React Query для кэширования
+- Полноценная i18n (интернационализация интерфейса)
